@@ -1,0 +1,10 @@
+id: example-admin-note
+name: Example admin note
+version: 1.0.0
+author: Sub2API Ops contributors
+upstream: ">= 0.2.25, < 0.3.0"
+rollback_safe: true
+operations:
+  - type: add
+    file: ADMIN-NOTE.md
+    target: docs/ADMIN-NOTE.md

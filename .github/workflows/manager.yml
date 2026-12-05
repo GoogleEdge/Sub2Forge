@@ -1,0 +1,36 @@
+name: Publish management image
+
+on:
+  push:
+    branches: [main]
+    paths: [examples/bootstrap-build.py]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build management image
+        run: |
+          set -eu
+          docker build --platform linux/amd64 --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" --tag sub2api-ops-manager .
+      - name: Publish management image
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          image="ghcr.io/${GITHUB_REPOSITORY,,}-manager"
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag sub2api-ops-manager "$image:$GITHUB_SHA"
+          docker push "$image:$GITHUB_SHA"
+          digest="$(docker buildx imagetools inspect --format '{{.Manifest.Digest}}' "$image:$GITHUB_SHA")"
+          printf "Manager image: %s\n" "$image@$digest" >> "$GITHUB_STEP_SUMMARY"
+          docker logout ghcr.io

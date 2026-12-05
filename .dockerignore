@@ -1,0 +1,6 @@
+.git
+build-inputs
+state
+.env
+web/node_modules
+web/dist

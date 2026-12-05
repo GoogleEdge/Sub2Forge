@@ -1,0 +1,5 @@
+/state/
+/subops
+/web/node_modules/
+/build-inputs/
+.env

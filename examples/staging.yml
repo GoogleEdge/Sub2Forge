@@ -1,0 +1,43 @@
+services:
+  sub2api:
+    image: ${STAGING_SUB2API_IMAGE:?An immutable staging image is required}
+    ports: ["127.0.0.1:18080:8080"]
+    environment:
+      AUTO_SETUP: "true"
+      SERVER_HOST: 0.0.0.0
+      SERVER_PORT: "8080"
+      SERVER_MODE: release
+      DATABASE_HOST: postgres
+      DATABASE_PORT: "5432"
+      DATABASE_USER: sub2api
+      DATABASE_PASSWORD: staging-postgres
+      DATABASE_DBNAME: sub2api
+      DATABASE_SSLMODE: disable
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      ADMIN_EMAIL: smoke@example.test
+      ADMIN_PASSWORD: StagingOnly-NonProduction-01
+      RATE_LIMIT_ENABLED: "false"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: sub2api
+      POSTGRES_PASSWORD: staging-postgres
+      POSTGRES_DB: sub2api
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "sub2api", "-d", "sub2api"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  redis:
+    image: redis:8-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30

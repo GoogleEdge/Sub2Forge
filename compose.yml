@@ -1,0 +1,15 @@
+name: sub2api-ops
+services:
+  manager:
+    image: ${OPS_MANAGER_IMAGE:-sub2api-ops:local}
+    restart: unless-stopped
+    network_mode: host
+    env_file: .env
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${OPS_DEPLOY_DIR:-/opt/sub2api-deploy}:${OPS_DEPLOY_DIR:-/opt/sub2api-deploy}
+      - ${OPS_STATE:-/opt/sub2api-ops/state}:${OPS_STATE:-/opt/sub2api-ops/state}
+      - ${OPS_SECRETS_DIR:-/opt/sub2api-ops/secrets}:/run/subops-secrets:ro
+      - ${OPS_DOCKER_CONFIG_DIR:-/opt/sub2api-ops/docker-config}:/root/.docker:ro
